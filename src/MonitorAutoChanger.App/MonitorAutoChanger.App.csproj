@@ -8,6 +8,7 @@
     <Nullable>enable</Nullable>
     <RootNamespace>MonitorAutoChanger.App</RootNamespace>
     <AssemblyName>ModePilot</AssemblyName>
+    <ApplicationIcon>Assets\ModePilot.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
@@ -15,6 +16,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Resource Include="Assets\ModePilot.ico" />
     <Content Include="..\..\profiles\*.json" Link="profiles\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\locales\*.json" Link="locales\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

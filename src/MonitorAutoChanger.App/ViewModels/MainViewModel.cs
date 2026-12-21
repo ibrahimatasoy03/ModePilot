@@ -620,6 +620,10 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
                     var monitors = _controller.EnumerateMonitors();
                     foreach (var m in monitors)
                     {
+                        // Never touch built-in laptop panels (eDP) when unplugging external monitors
+                        if (m.OutputTechnology.Equals("eDP", StringComparison.OrdinalIgnoreCase))
+                            continue;
+
                         if (_config.AutoBoostMaxHzOnDisplayChange &&
                             _controller.TryBoostMaxRefreshRate(m, out var applied, out _) && applied is not null)
                         {

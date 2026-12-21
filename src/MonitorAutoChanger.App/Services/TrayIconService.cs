@@ -109,6 +109,21 @@ public sealed class TrayIconService : IDisposable
 
     private static Icon CreateMonitorIcon()
     {
+        try
+        {
+            var exePath = Environment.ProcessPath;
+            if (!string.IsNullOrWhiteSpace(exePath) && System.IO.File.Exists(exePath))
+            {
+                var extracted = Icon.ExtractAssociatedIcon(exePath);
+                if (extracted is not null)
+                    return extracted;
+            }
+        }
+        catch
+        {
+            // Fall back to programmatically drawn icon
+        }
+
         using var bmp = new Bitmap(32, 32);
         using var g = Graphics.FromImage(bmp);
         g.SmoothingMode = SmoothingMode.AntiAlias;

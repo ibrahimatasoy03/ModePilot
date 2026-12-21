@@ -1,4 +1,8 @@
-# ModePilot
+<p align="center">
+  <img src="docs/logo.png" alt="ModePilot Logo" width="112" />
+</p>
+
+<h1 align="center">ModePilot</h1>
 
 > 🇹🇷 **Türkçe detaylı kullanım kılavuzu ve ayar rehberi için:** [docs/KULLANIM_KILAVUZU.md](docs/KULLANIM_KILAVUZU.md)
 

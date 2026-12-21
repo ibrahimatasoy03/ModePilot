@@ -1,0 +1,51 @@
+{
+  "id": "generic-mccs",
+  "displayName": "Generic DDC/CI Monitor (MCCS Standard)",
+  "manufacturer": "Generic",
+  "edidMatch": "*",
+  "modelContains": "",
+  "verifiedOnHardware": false,
+  "postScenarioDelayMs": 250,
+  "commandSpacingMs": 70,
+  "notes": "Fallback profile using standard VESA MCCS v2.2 VCP codes (0xDC Display Mode, 0x10 Brightness, 0x12 Contrast, 0x14 Color Preset).",
+  "features": {
+    "scenarioMode": {
+      "vcpCode": "0xDC",
+      "label": "Display Mode",
+      "values": {
+        "Standard": 0,
+        "Productivity": 1,
+        "Mixed": 2,
+        "Movie": 3,
+        "User Defined": 4,
+        "Games": 5,
+        "Sports": 6,
+        "Professional": 7
+      }
+    },
+    "brightness": {
+      "vcpCode": "0x10",
+      "label": "Parlaklık",
+      "min": 0,
+      "max": 100
+    },
+    "contrast": {
+      "vcpCode": "0x12",
+      "label": "Kontrast",
+      "min": 0,
+      "max": 100
+    },
+    "colorPreset": {
+      "vcpCode": "0x14",
+      "label": "Renk Sıcaklığı",
+      "values": {
+        "sRGB": 1,
+        "5000K": 4,
+        "6500K": 5,
+        "7500K": 6,
+        "9300K": 8,
+        "User 1": 11
+      }
+    }
+  }
+}

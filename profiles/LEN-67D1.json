@@ -1,0 +1,61 @@
+{
+  "id": "LEN-67D1",
+  "displayName": "Lenovo Legion 27U-10",
+  "manufacturer": "Lenovo",
+  "edidMatch": "LEN-67D1",
+  "modelContains": "27U-10",
+  "verifiedOnHardware": true,
+  "postScenarioDelayMs": 280,
+  "commandSpacingMs": 70,
+  "notes": "Verified on Lenovo Legion 27U-10 (EDID LEN-67D1, MCCS 2.2). VCP 0xF9 resets brightness/overdrive to mode defaults, so scenarioMode is applied first followed by optional overrides.",
+  "features": {
+    "scenarioMode": {
+      "vcpCode": "0xF9",
+      "label": "Oyun Modu",
+      "values": {
+        "Standart": 10,
+        "FPS1": 1,
+        "FPS2": 2,
+        "RCG": 3,
+        "RTS": 4,
+        "Oyun 1": 5,
+        "Oyun 2": 6
+      }
+    },
+    "overdrive": {
+      "vcpCode": "0xE0",
+      "label": "Yanıt Süresi (Overdrive)",
+      "values": {
+        "Kapalı": 0,
+        "Seviye 1": 3,
+        "Seviye 2": 4,
+        "Seviye 3": 5,
+        "Seviye 4": 6
+      }
+    },
+    "brightness": {
+      "vcpCode": "0x10",
+      "label": "Parlaklık",
+      "min": 0,
+      "max": 100
+    },
+    "contrast": {
+      "vcpCode": "0x12",
+      "label": "Kontrast",
+      "min": 0,
+      "max": 100
+    },
+    "colorPreset": {
+      "vcpCode": "0x14",
+      "label": "Renk Sıcaklığı",
+      "values": {
+        "sRGB": 1,
+        "6500K (Doğal)": 5,
+        "7500K": 6,
+        "9300K (Soğuk)": 8,
+        "Kullanıcı": 11,
+        "Sıcak": 15
+      }
+    }
+  }
+}

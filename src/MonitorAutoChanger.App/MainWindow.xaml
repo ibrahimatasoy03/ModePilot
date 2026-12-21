@@ -1,0 +1,594 @@
+<Window x:Class="MonitorAutoChanger.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{Binding Loc[AppTitle]}"
+        Width="1020" Height="700"
+        MinWidth="880" MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource BgDark}">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Top Monitor, Theme, Language & Engine Status Bar -->
+        <Border Grid.Row="0" Style="{DynamicResource CardBorder}" Margin="0,0,0,12">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Row 0 Left: Title + Profile & HDR badges -->
+                <WrapPanel Grid.Row="0" Grid.Column="0" VerticalAlignment="Center">
+                    <TextBlock Text="ModePilot" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <Border Background="{DynamicResource BgBadge}" CornerRadius="10" Padding="8,2" Margin="0,2,8,2" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding ProfileBadgeText}" FontSize="11.5" Foreground="{DynamicResource TextPrimary}"/>
+                    </Border>
+                    <Border Background="{DynamicResource BgBadge}" CornerRadius="10" Padding="8,2" Margin="0,2,0,2" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding HdrBadgeText}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+                    </Border>
+                </WrapPanel>
+
+                <!-- Row 0 Right: Language, Theme & Compact Pause Button -->
+                <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
+                    <ComboBox ItemsSource="{Binding Languages}"
+                              SelectedItem="{Binding SelectedLanguage}"
+                              DisplayMemberPath="DisplayName"
+                              Width="132" Height="28" FontSize="11.5" Margin="0,0,6,0"
+                              ToolTip="Language / Dil"/>
+                    <ComboBox ItemsSource="{Binding ThemeChoices}"
+                              SelectedItem="{Binding SelectedTheme}"
+                              Width="138" Height="28" FontSize="11.5" Margin="0,0,8,0"
+                              ToolTip="Theme / Tema">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Ellipse Width="10" Height="10" Fill="{Binding SwatchHex}" Stroke="{DynamicResource BorderSubtle}" StrokeThickness="1" Margin="0,0,6,0"/>
+                                    <TextBlock Text="{Binding DisplayName}" Foreground="{DynamicResource TextPrimary}" FontSize="11.5"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <Button Content="{Binding PauseButtonText}"
+                            Style="{DynamicResource CompactPrimaryButton}"
+                            Command="{Binding TogglePauseCommand}"
+                            MinWidth="96" Height="28"/>
+                </StackPanel>
+
+                <!-- Row 1 Left: Monitor selector -->
+                <StackPanel Grid.Row="1" Grid.Column="0" Orientation="Horizontal" Margin="0,10,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Loc[MonitorLabel]}" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <ComboBox ItemsSource="{Binding Monitors}"
+                              SelectedItem="{Binding SelectedMonitor}"
+                              DisplayMemberPath="DisplayLabel"
+                              Width="360" Height="30"/>
+                    <Button Content="{Binding Loc[RefreshBtn]}" Style="{DynamicResource SecondaryButton}" Margin="8,0,0,0" Height="30" Command="{Binding RefreshAllCommand}"/>
+                </StackPanel>
+
+                <!-- Row 1 Right: Active Rule indicator -->
+                <TextBlock Grid.Row="1" Grid.Column="1" Margin="0,10,0,0" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource TextMuted}">
+                    <Run Text="{Binding Loc[ActiveRuleLabel], Mode=OneWay}"/>
+                    <Run Text=" "/>
+                    <Run Text="{Binding ActiveRuleText, Mode=OneWay}" Foreground="{DynamicResource SuccessBrush}" FontWeight="SemiBold"/>
+                </TextBlock>
+            </Grid>
+        </Border>
+
+        <!-- Main Tabbed Content -->
+        <TabControl Grid.Row="1" Background="Transparent" BorderThickness="0">
+            <TabControl.Resources>
+                <Style TargetType="TabItem">
+                    <Setter Property="Foreground" Value="{DynamicResource TextMuted}"/>
+                    <Setter Property="FontSize" Value="13"/>
+                    <Setter Property="FontWeight" Value="SemiBold"/>
+                    <Setter Property="Padding" Value="14,8"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="TabItem">
+                                <Border x:Name="Bd" Background="Transparent" BorderThickness="0,0,0,2" BorderBrush="Transparent" Padding="{TemplateBinding Padding}" Margin="0,0,4,6" Cursor="Hand">
+                                    <ContentPresenter ContentSource="Header"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                                        <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                    </Trigger>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </TabControl.Resources>
+
+            <!-- TAB 1: QUICK CONTROL -->
+            <TabItem Header="{Binding Loc[TabQuickControl]}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <!-- Live Readout Card -->
+                        <Border Style="{DynamicResource CardBorder}" Margin="0,0,0,12">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="{Binding Loc[LiveScenarioHeader]}" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                                    <TextBlock Text="{Binding LiveScenarioText}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,4,0,0"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="{Binding Loc[LiveOverdriveHeader]}" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                                    <TextBlock Text="{Binding LiveOverdriveText}" FontSize="18" FontWeight="Bold" Margin="0,4,0,0"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="{Binding Loc[LiveBrightnessHeader]}" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                                    <TextBlock FontSize="18" FontWeight="Bold" Margin="0,4,0,0">
+                                        <Run Text="%"/><Run Text="{Binding QuickBrightness, Mode=OneWay}"/><Run Text=" / %"/><Run Text="{Binding QuickContrast, Mode=OneWay}"/>
+                                    </TextBlock>
+                                </StackPanel>
+                                <StackPanel Grid.Column="3">
+                                    <TextBlock Text="{Binding Loc[LiveForegroundHeader]}" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                                    <TextBlock Text="{Binding ForegroundAppText}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,6,0,0"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- Scenario / Game Modes with Active Selection Highlight -->
+                        <Border Style="{DynamicResource CardBorder}" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Loc[QuickScenarioTitle]}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                                <ItemsControl ItemsSource="{Binding ScenarioModeItems}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Content="{Binding Name}"
+                                                    Style="{DynamicResource ModeChipButton}"
+                                                    MinWidth="104" Height="36" Margin="0,0,8,8"
+                                                    Command="{Binding DataContext.QuickScenarioCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    CommandParameter="{Binding Name}"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Overdrive & HDR -->
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Border Grid.Column="0" Style="{DynamicResource CardBorder}">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Loc[QuickOverdriveTitle]}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                                    <ItemsControl ItemsSource="{Binding OverdriveModeItems}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <WrapPanel/>
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Content="{Binding Name}"
+                                                        Style="{DynamicResource ModeChipButton}"
+                                                        MinWidth="92" Height="34" Margin="0,0,8,8"
+                                                        Command="{Binding DataContext.QuickOverdriveCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                        CommandParameter="{Binding Name}"/>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Grid.Column="2" Style="{DynamicResource CardBorder}">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Loc[QuickHdrTitle]}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                                    <TextBlock Text="{Binding HdrBadgeText}" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,10"/>
+                                    <Button Content="{Binding Loc[ToggleHdrBtn]}" Style="{DynamicResource PrimaryButton}" HorizontalAlignment="Left" Command="{Binding ToggleHdrCommand}"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <!-- Resolution / Hz (Dual-Mode) Card -->
+                        <Border Style="{DynamicResource CardBorder}" Margin="0,0,0,12">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="{Binding Loc[DisplayModeTitle]}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                                    <ComboBox ItemsSource="{Binding AvailableDisplayModes}"
+                                              SelectedItem="{Binding SelectedQuickDisplayMode}"
+                                              DisplayMemberPath="Label"
+                                              Width="280" Height="30" HorizontalAlignment="Left"/>
+                                </StackPanel>
+                                <Button Grid.Column="1" Content="{Binding Loc[ApplyBtn]}" Style="{DynamicResource SecondaryButton}" VerticalAlignment="Bottom" Height="30" Margin="0,0,8,0" Command="{Binding ApplyQuickDisplayModeCommand}"/>
+                                <Button Grid.Column="2" Content="{Binding Loc[BoostMaxHzBtn]}" Style="{DynamicResource PrimaryButton}" VerticalAlignment="Bottom" Height="30" Command="{Binding BoostMaxHzCommand}"/>
+                            </Grid>
+                        </Border>
+
+                        <!-- Brightness & Contrast Sliders -->
+                        <Border Style="{DynamicResource CardBorder}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="16"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="16"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Margin="0,0,0,6">
+                                        <Run Text="{Binding Loc[BrightnessLabel], Mode=OneWay}" Foreground="{DynamicResource TextMuted}"/>
+                                        <Run Text=" %"/><Run Text="{Binding QuickBrightness}" FontWeight="Bold"/>
+                                    </TextBlock>
+                                    <Slider Minimum="0" Maximum="100" Value="{Binding QuickBrightness}" TickFrequency="5" IsSnapToTickEnabled="False"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Margin="0,0,0,6">
+                                        <Run Text="{Binding Loc[ContrastLabel], Mode=OneWay}" Foreground="{DynamicResource TextMuted}"/>
+                                        <Run Text=" %"/><Run Text="{Binding QuickContrast}" FontWeight="Bold"/>
+                                    </TextBlock>
+                                    <Slider Minimum="0" Maximum="100" Value="{Binding QuickContrast}" TickFrequency="5" IsSnapToTickEnabled="False"/>
+                                </StackPanel>
+
+                                <Button Grid.Column="4" Content="{Binding Loc[ApplyBtn]}" Style="{DynamicResource PrimaryButton}" VerticalAlignment="Bottom" Command="{Binding ApplyQuickSlidersCommand}"/>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- TAB 2: RULES -->
+            <TabItem Header="{Binding Loc[TabRules]}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.1*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="1.3*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Rule List -->
+                    <Border Grid.Column="0" Style="{DynamicResource CardBorder}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- Header with Compact "+ New Rule" Button -->
+                            <Grid Grid.Row="0" Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="{Binding Loc[DefinedRulesTitle]}" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                <Button Grid.Column="1" Content="{Binding Loc[NewRuleBtn]}" Style="{DynamicResource CompactPrimaryButton}" HorizontalAlignment="Right" Command="{Binding NewRuleCommand}"/>
+                            </Grid>
+
+                            <ListBox Grid.Row="1"
+                                     ItemsSource="{Binding Rules}"
+                                     SelectedItem="{Binding SelectedRule}"
+                                     Background="{DynamicResource BgInput}"
+                                     BorderBrush="{DynamicResource BorderSubtle}"
+                                     Foreground="{DynamicResource TextPrimary}"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                     Padding="4">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Padding="8,6">
+                                            <StackPanel>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock Text="{Binding DataContext.Loc[RuleInactiveTag], RelativeSource={RelativeSource AncestorType=Window}}" Foreground="#F59E0B" FontSize="11.5">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding Enabled}" Value="False">
+                                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                </StackPanel>
+                                                <TextBlock FontSize="11.5" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis">
+                                                    <Run Text="["/><Run Text="{Binding MatchType}"/><Run Text=" | P:"/><Run Text="{Binding Priority}"/><Run Text="] "/>
+                                                    <Run Text="{Binding Pattern}"/>
+                                                </TextBlock>
+                                                <TextBlock FontSize="11.5" Foreground="{DynamicResource AccentBrush}" Margin="0,2,0,0">
+                                                    <Run Text="{Binding DataContext.Loc[TargetModePrefix], RelativeSource={RelativeSource AncestorType=Window}, Mode=OneWay}"/>
+                                                    <Run Text="{Binding Action.ScenarioMode, Mode=OneWay}"/>
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Grid>
+                    </Border>
+
+                    <!-- Rule Editor -->
+                    <Border Grid.Column="2" Style="{DynamicResource CardBorder}">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Loc[RuleEditorTitle]}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,10"/>
+
+                                <TextBlock Text="{Binding Loc[RuleNameLabel]}" FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
+                                <TextBox Text="{Binding EditRuleName, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10"/>
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="10"/>
+                                        <ColumnDefinition Width="90"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="{Binding Loc[MatchTypeLabel]}" FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
+                                        <ComboBox ItemsSource="{Binding MatchTypes}" SelectedItem="{Binding EditMatchType}" Height="30"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="{Binding Loc[PriorityLabel]}" FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
+                                        <TextBox Text="{Binding EditPriority}" Height="30"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <TextBlock Text="{Binding Loc[PatternLabel]}" FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox Grid.Column="0" Text="{Binding EditPattern, UpdateSourceTrigger=PropertyChanged}" Height="30"/>
+                                    <Button Grid.Column="1" Content="{Binding Loc[BrowseBtn]}" Style="{DynamicResource SecondaryButton}" Margin="6,0,0,0" Height="30" Command="{Binding BrowseExeCommand}"/>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox Grid.Column="0" ItemsSource="{Binding RunningApps}" SelectedItem="{Binding SelectedRunningApp}" Height="30"/>
+                                    <Button Grid.Column="1" Content="{Binding Loc[RunningAppsBtn]}" Style="{DynamicResource SecondaryButton}" Margin="6,0,0,0" Height="30" Command="{Binding RefreshRunningAppsCommand}"/>
+                                </Grid>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                    <CheckBox Content="{Binding Loc[RuleEnabledCheck]}" IsChecked="{Binding EditRuleEnabled}" Margin="0,0,18,0"/>
+                                    <CheckBox Content="{Binding Loc[IsGameRuleCheck]}" IsChecked="{Binding EditIsGameRule}"/>
+                                </StackPanel>
+
+                                <Separator Background="{DynamicResource BorderSubtle}" Margin="0,0,0,10"/>
+                                <TextBlock Text="{Binding Loc[TargetSettingsTitle]}" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,8"/>
+
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="10"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="{Binding Loc[ScenarioModeLabel]}" FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
+                                        <ComboBox ItemsSource="{Binding OptionalScenarioModes}" SelectedItem="{Binding EditScenarioMode}" Height="30"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="{Binding Loc[OverdriveLabel]}" FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
+                                        <ComboBox ItemsSource="{Binding OptionalOverdriveModes}" SelectedItem="{Binding EditOverdrive}" Height="30"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="10"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="{Binding Loc[ColorPresetLabel]}" FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
+                                        <ComboBox ItemsSource="{Binding OptionalColorPresets}" SelectedItem="{Binding EditColorPreset}" Height="30"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="{Binding Loc[WindowsHdrLabel]}" FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
+                                        <ComboBox ItemsSource="{Binding HdrActions}" SelectedItem="{Binding EditHdrAction}" Height="30"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <StackPanel Margin="0,0,0,8">
+                                    <TextBlock Text="{Binding Loc[TargetDisplayModeLabel]}" FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
+                                    <ComboBox ItemsSource="{Binding RuleDisplayModeChoices}" SelectedItem="{Binding EditDisplayModeChoice}" Height="30"/>
+                                </StackPanel>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,4,0,14" VerticalAlignment="Center">
+                                    <CheckBox Content="{Binding Loc[CustomBrightnessCheck]}" IsChecked="{Binding EditSetBrightness}" Margin="0,0,10,0"/>
+                                    <TextBox Text="{Binding EditBrightness}" Width="60" Height="28" IsEnabled="{Binding EditSetBrightness}"/>
+                                    <TextBlock Text="%" VerticalAlignment="Center" Margin="6,0,0,0" Foreground="{DynamicResource TextMuted}"/>
+                                </StackPanel>
+
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="{Binding Loc[SaveBtn]}" Style="{DynamicResource PrimaryButton}" Command="{Binding SaveRuleCommand}" Margin="0,0,8,0"/>
+                                    <Button Content="{Binding Loc[TestNowBtn]}" Style="{DynamicResource SecondaryButton}" Command="{Binding TestRuleCommand}" Margin="0,0,8,0"/>
+                                    <Button Content="{Binding Loc[DeleteBtn]}" Style="{DynamicResource DangerButton}" Command="{Binding DeleteRuleCommand}"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- TAB 3: SETTINGS & DIAGNOSTICS -->
+            <TabItem Header="{Binding Loc[TabSettings]}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <!-- Default Desktop Profile -->
+                        <Border Style="{DynamicResource CardBorder}" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Loc[DefaultDesktopTitle]}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="10"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="10"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="{Binding Loc[DefaultModeLabel]}" FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
+                                        <ComboBox ItemsSource="{Binding OptionalScenarioModes}" SelectedItem="{Binding DefaultDesktopScenario}" Height="30"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="{Binding Loc[DefaultOverdriveLabel]}" FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
+                                        <ComboBox ItemsSource="{Binding OptionalOverdriveModes}" SelectedItem="{Binding DefaultDesktopOverdrive}" Height="30"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="4">
+                                        <TextBlock Text="{Binding Loc[DefaultHdrLabel]}" FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
+                                        <ComboBox ItemsSource="{Binding HdrActions}" SelectedItem="{Binding DefaultDesktopHdr}" Height="30"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <CheckBox Content="{Binding Loc[DesktopBrightnessCheck]}" IsChecked="{Binding DefaultSetBrightness}" Margin="0,0,10,0"/>
+                                    <TextBox Text="{Binding DefaultBrightness}" Width="60" Height="28" IsEnabled="{Binding DefaultSetBrightness}"/>
+                                    <TextBlock Text="%" VerticalAlignment="Center" Margin="6,0,0,0" Foreground="{DynamicResource TextMuted}"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Timing & Startup -->
+                        <Border Style="{DynamicResource CardBorder}" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Loc[TimingStartupTitle]}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="12"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="{Binding Loc[DebounceLabel]}" FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
+                                        <TextBox Text="{Binding DebounceMs}" Height="30"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="{Binding Loc[AltTabGraceLabel]}" FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
+                                        <TextBox Text="{Binding AltTabGraceSec}" Height="30"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <CheckBox Content="{Binding Loc[KeepWhileGameRunningCheck]}" IsChecked="{Binding KeepWhileGameRunning}" Margin="0,0,0,8"/>
+                                <CheckBox Content="{Binding Loc[AutoBoostMaxHzCheck]}" IsChecked="{Binding AutoBoostMaxHzOnDisplayChange}" Margin="0,0,0,8"/>
+                                <CheckBox Content="{Binding Loc[AutoAdjustDpiCheck]}" IsChecked="{Binding AutoAdjustDpiOnDisplayChange}" Margin="0,0,0,6"/>
+                                <StackPanel Orientation="Horizontal" Margin="22,0,0,10" IsEnabled="{Binding AutoAdjustDpiOnDisplayChange}">
+                                    <TextBlock Text="{Binding Loc[UhdScaleLabel]}" VerticalAlignment="Center" Foreground="{DynamicResource TextMuted}" Margin="0,0,6,0"/>
+                                    <ComboBox ItemsSource="{Binding DpiScaleChoices}" SelectedItem="{Binding UhdDpiScalePercent}" Width="78" Height="28" Margin="0,0,16,0"/>
+                                    <TextBlock Text="{Binding Loc[FhdScaleLabel]}" VerticalAlignment="Center" Foreground="{DynamicResource TextMuted}" Margin="0,0,6,0"/>
+                                    <ComboBox ItemsSource="{Binding DpiScaleChoices}" SelectedItem="{Binding FhdDpiScalePercent}" Width="78" Height="28"/>
+                                </StackPanel>
+                                <CheckBox Content="{Binding Loc[StartWithWindowsCheck]}" IsChecked="{Binding StartWithWindows}" Margin="0,0,0,8"/>
+                                <CheckBox Content="{Binding Loc[StartMinimizedCheck]}" IsChecked="{Binding StartMinimizedToTray}" Margin="0,0,0,12"/>
+
+                                <Button Content="{Binding Loc[SaveSettingsBtn]}" Style="{DynamicResource PrimaryButton}" HorizontalAlignment="Left" Command="{Binding SaveSettingsCommand}"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Auto-Discovery / Profile Generator for Any Monitor -->
+                        <Border Style="{DynamicResource CardBorder}" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Loc[DiscoveryTitle]}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                    <Button Content="{Binding Loc[ScanMonitorBtn]}" Style="{DynamicResource PrimaryButton}" Command="{Binding ScanMonitorCapabilitiesCommand}" Margin="0,0,8,0"/>
+                                    <Button Content="{Binding Loc[GenerateProfileBtn]}" Style="{DynamicResource SecondaryButton}" Command="{Binding GenerateMonitorProfileCommand}"/>
+                                </StackPanel>
+                                <TextBlock Text="{Binding DiscoveryOutput}" FontFamily="Consolas" FontSize="12" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Live Raw VCP Tester -->
+                        <Border Style="{DynamicResource CardBorder}">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Loc[DiagTitle]}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                    <TextBlock Text="{Binding Loc[DiagCodeLabel]}" VerticalAlignment="Center" Foreground="{DynamicResource TextMuted}" Margin="0,0,6,0"/>
+                                    <TextBox Text="{Binding DiagVcpCode}" Width="80" Height="30" Margin="0,0,12,0"/>
+                                    <TextBlock Text="{Binding Loc[DiagValueLabel]}" VerticalAlignment="Center" Foreground="{DynamicResource TextMuted}" Margin="0,0,6,0"/>
+                                    <TextBox Text="{Binding DiagVcpValue}" Width="80" Height="30" Margin="0,0,12,0"/>
+                                    <Button Content="{Binding Loc[DiagReadBtn]}" Style="{DynamicResource SecondaryButton}" Command="{Binding DiagReadVcpCommand}" Margin="0,0,8,0"/>
+                                    <Button Content="{Binding Loc[DiagWriteBtn]}" Style="{DynamicResource PrimaryButton}" Command="{Binding DiagWriteVcpCommand}"/>
+                                </StackPanel>
+                                <TextBlock Text="{Binding DiagOutput}" FontFamily="Consolas" FontSize="12.5" Foreground="{DynamicResource AccentBrush}"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- TAB 4: ACTIVITY LOG -->
+            <TabItem Header="{Binding Loc[TabLogs]}">
+                <Border Style="{DynamicResource CardBorder}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0" Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="{Binding Loc[LogTitle]}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            <Button Grid.Column="1" Content="{Binding Loc[ClearBtn]}" Style="{DynamicResource SecondaryButton}" Command="{Binding ClearLogsCommand}"/>
+                        </Grid>
+
+                        <ListView Grid.Row="1"
+                                  ItemsSource="{Binding Logs}"
+                                  Background="{DynamicResource BgInput}"
+                                  BorderBrush="{DynamicResource BorderSubtle}"
+                                  Foreground="{DynamicResource TextPrimary}"
+                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListView.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,2">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="70"/>
+                                            <ColumnDefinition Width="78"/>
+                                            <ColumnDefinition Width="120"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="{Binding Time}" FontFamily="Consolas" Foreground="{DynamicResource TextMuted}"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding Level}" FontFamily="Consolas" FontWeight="Bold" Foreground="{Binding LevelColor}"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding Source}" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Grid.Column="3" Text="{Binding Message}" TextWrapping="Wrap"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                    </Grid>
+                </Border>
+            </TabItem>
+        </TabControl>
+
+        <!-- Footer Status Hint -->
+        <TextBlock Grid.Row="2" Margin="2,10,0,0" FontSize="11.5" Foreground="{DynamicResource TextMuted}"
+                   Text="{Binding Loc[FooterHint]}" TextWrapping="Wrap"/>
+    </Grid>
+</Window>
